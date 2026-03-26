@@ -1,0 +1,41 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: kong-api-exporter
+  namespace: monitoring
+spec:
+  groups:
+  - name: kong-api-exporter.rules
+    rules:
+    - alert: KongExporterDown
+      expr: kong_exporter_up == 0
+      for: 5m
+      labels:
+        severity: critical
+      annotations:
+        summary: Kong API Exporter unavailable
+        description: kong_exporter_up is 0 for more than 5 minutes.
+    - alert: KongExporterSnapshotStale
+      expr: kong_exporter_snapshot_age_seconds > 300
+      for: 10m
+      labels:
+        severity: warning
+      annotations:
+        summary: Kong API Exporter snapshot is stale
+        description: Last snapshot age is greater than 300 seconds.
+    - alert: KongEndpointDown
+      expr: kong_endpoint_up == 0
+      for: 10m
+      labels:
+        severity: warning
+      annotations:
+        summary: Kong endpoint unavailable
+        description: Endpoint {{ $labels.endpoint }} in workspace {{ $labels.workspace }} is down.
+    - alert: KongEndpointErrorBurst
+      expr: increase(kong_endpoint_error_total[15m]) > 5
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: Kong endpoint errors increasing
+        description: Endpoint {{ $labels.endpoint }} has more than 5 errors in 15 minutes.

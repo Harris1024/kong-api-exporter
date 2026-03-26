@@ -1,0 +1,89 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kong-api-exporter
+  namespace: monitoring
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: kong-api-exporter
+  template:
+    metadata:
+      labels:
+        app: kong-api-exporter
+    spec:
+      containers:
+      - name: exporter
+        image: your-registry.example.com/monitoring/kong-api-exporter:1.0.0
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 9800
+          name: http
+        env:
+        - name: KONG_ADMIN_URL
+          value: "http://kong-admin.kong.svc.cluster.local:8001"
+        - name: KONG_WORKSPACE
+          value: "default"
+        - name: KONG_EXPORTER_POLL_INTERVAL_SECONDS
+          value: "30"
+        - name: KONG_EXPORTER_MAX_WORKERS
+          value: "10"
+        - name: KONG_EXPORTER_QPS_LIMIT
+          value: "20"
+        - name: KONG_EXPORTER_REQUEST_JITTER_SECONDS
+          value: "0.05"
+        - name: KONG_EXPORTER_ENABLE_DEBUG_SNAPSHOT_ENDPOINT
+          value: "false"
+        - name: KONG_EXPORTER_ENABLE_RESOURCE_INFO
+          value: "true"
+        - name: KONG_EXPORTER_RESOURCE_INFO_INCLUDE_NAME
+          value: "false"
+        - name: KONG_EXPORTER_RESOURCE_INFO_INCLUDE_TAGS
+          value: "false"
+        - name: KONG_EXPORTER_RESOURCE_ENDPOINTS
+          value: "services,routes,consumers,plugins,upstreams,targets,certificates,snis,ca_certificates,vaults"
+        - name: KONG_ADMIN_TOKEN_FILE
+          value: "/var/run/secrets/kong-admin/token"
+        volumeMounts:
+        - name: kong-admin-token
+          mountPath: /var/run/secrets/kong-admin
+          readOnly: true
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: http
+          initialDelaySeconds: 8
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          initialDelaySeconds: 10
+          periodSeconds: 15
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: "1"
+            memory: 512Mi
+      volumes:
+      - name: kong-admin-token
+        secret:
+          secretName: kong-admin-token
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kong-api-exporter
+  namespace: monitoring
+  labels:
+    app: kong-api-exporter
+spec:
+  selector:
+    app: kong-api-exporter
+  ports:
+  - name: http
+    port: 9800
+    targetPort: http
