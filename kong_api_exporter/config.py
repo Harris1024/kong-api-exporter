@@ -80,6 +80,7 @@ class AppConfig:
     enable_resource_info: bool
     resource_info_include_name: bool
     resource_info_include_tags: bool
+    resource_info_include_upstream_targets: bool
     resource_endpoints: list[str]
 
     @classmethod
@@ -90,7 +91,6 @@ class AppConfig:
             "consumers",
             "plugins",
             "upstreams",
-            "targets",
             "certificates",
             "snis",
             "ca_certificates",
@@ -139,13 +139,11 @@ class AppConfig:
                 False,
             ),
             enable_resource_info=_read_bool("KONG_EXPORTER_ENABLE_RESOURCE_INFO", True),
-            resource_info_include_name=_read_bool(
-                "KONG_EXPORTER_RESOURCE_INFO_INCLUDE_NAME",
-                False,
-            ),
-            resource_info_include_tags=_read_bool(
-                "KONG_EXPORTER_RESOURCE_INFO_INCLUDE_TAGS",
-                False,
+            resource_info_include_name=True,
+            resource_info_include_tags=True,
+            resource_info_include_upstream_targets=_read_bool(
+                "KONG_EXPORTER_RESOURCE_INFO_INCLUDE_UPSTREAM_TARGETS",
+                True,
             ),
             resource_endpoints=_read_endpoints(defaults),
         )

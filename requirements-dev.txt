@@ -3,3 +3,4 @@ pytest-mock==3.15.1
 ruff==0.13.2
 mypy==1.18.2
 types-requests==2.32.4.20250913
+types-python-json-logger==2.0.4.20250314

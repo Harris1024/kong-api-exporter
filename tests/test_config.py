@@ -112,3 +112,11 @@ def test_config_reads_both_proxies(monkeypatch: MonkeyPatch) -> None:
 
     assert config.kong_http_proxy == "http://proxy.example.com:8080"
     assert config.kong_https_proxy == "http://proxy.example.com:8443"
+
+
+def test_config_resource_include_upstream_targets_default(monkeypatch: MonkeyPatch) -> None:
+    monkeypatch.delenv("KONG_EXPORTER_RESOURCE_INFO_INCLUDE_UPSTREAM_TARGETS", raising=False)
+
+    config = AppConfig.from_env()
+
+    assert config.resource_info_include_upstream_targets is True

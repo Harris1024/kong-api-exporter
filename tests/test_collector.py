@@ -40,8 +40,6 @@ def _config(enable_resource_info: bool = True) -> AppConfig:
         ready_stale_factor=3,
         enable_debug_snapshot_endpoint=False,
         enable_resource_info=enable_resource_info,
-        resource_info_include_name=False,
-        resource_info_include_tags=False,
         resource_endpoints=["services"],
     )
 

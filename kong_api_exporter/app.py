@@ -6,6 +6,7 @@ from typing import Any, cast
 
 from fastapi import FastAPI, Response, status
 from prometheus_client import CONTENT_TYPE_LATEST, CollectorRegistry, generate_latest
+from pythonjsonlogger import jsonlogger
 
 from .collector import KongResourceCollector
 from .config import AppConfig
@@ -14,10 +15,21 @@ from .snapshot import SnapshotService
 
 
 def create_app(config: AppConfig) -> FastAPI:
-    logging.basicConfig(
-        level=getattr(logging, config.log_level.upper(), logging.INFO),
-        format="%(asctime)s %(levelname)s %(name)s %(message)s",
+    # Configure JSON structured logging
+    root_logger = logging.getLogger()
+    root_logger.setLevel(getattr(logging, config.log_level.upper(), logging.INFO))
+
+    # Remove default handlers
+    for handler in root_logger.handlers[:]:
+        root_logger.removeHandler(handler)
+
+    # Add JSON formatter handler
+    handler = logging.StreamHandler()
+    formatter = jsonlogger.JsonFormatter(
+        "%(asctime)s %(levelname)s %(name)s %(message)s %(module)s %(lineno)d"
     )
+    handler.setFormatter(formatter)
+    root_logger.addHandler(handler)
 
     app = FastAPI(title="kong-api-exporter", version="1.0.0")
     client = KongClient(config)

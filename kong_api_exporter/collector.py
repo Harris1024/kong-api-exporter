@@ -119,25 +119,79 @@ class KongResourceCollector:
         if not self._config.enable_resource_info:
             return
 
-        info_labels = ["endpoint", "id", "workspace"]
-        if self._config.resource_info_include_name:
-            info_labels.append("name")
-        if self._config.resource_info_include_tags:
-            info_labels.append("tags")
+        # Fixed complete label set, all resource types use the same label set,
+        # empty labels are left as empty strings
+        # Label order: base(3) + name/tags(2) + targets(4) + plugins(5) + paths(1) = 15
+        label_names = [
+            "endpoint", "id", "workspace",
+            "name", "tags",
+            "target", "weight", "upstream_id", "upstream_name",
+            "plugin_scope", "service_id", "service_name", "route_id", "route_name",
+            "paths",
+        ]
+
         info_metric = GaugeMetricFamily(
             "kong_resource_info",
             "Discovered Kong resources",
-            labels=info_labels,
+            labels=label_names,
         )
+
         for endpoint, resources in sorted(snapshot.resources_by_endpoint.items()):
             for resource in resources:
-                resource_id = str(resource.get("id", "unknown"))
-                labels = [endpoint, resource_id, workspace]
-                if self._config.resource_info_include_name:
-                    labels.append(_resource_name(resource))
-                if self._config.resource_info_include_tags:
-                    tags = resource.get("tags")
-                    tags_value = ",".join(sorted(tags)) if isinstance(tags, list) else ""
-                    labels.append(tags_value)
-                info_metric.add_metric(labels, 1)
+                # Use dictionary to ensure correct label order
+                labels = {
+                    "endpoint": endpoint,
+                    "id": str(resource.get("id", "unknown")),
+                    "workspace": workspace,
+                    "name": _resource_name(resource),
+                    "tags": (
+                        ",".join(sorted(resource["tags"]))
+                        if isinstance(resource.get("tags"), list)
+                        else ""
+                    ),
+                    "target": "",
+                    "weight": "",
+                    "upstream_id": "",
+                    "upstream_name": "",
+                    "plugin_scope": "",
+                    "service_id": "",
+                    "service_name": "",
+                    "route_id": "",
+                    "route_name": "",
+                    "paths": "",
+                }
+
+                # Fill type-specific fields
+                if endpoint == "targets":
+                    labels["target"] = resource.get("target", "")
+                    labels["weight"] = str(resource.get("weight", 0))
+                    labels["upstream_id"] = resource.get("_upstream_id", "")
+                    labels["upstream_name"] = resource.get("_upstream_name", "")
+
+                if endpoint == "plugins":
+                    labels["plugin_scope"] = resource.get("_plugin_scope", "global")
+                    labels["service_id"] = str(resource.get("_service_id", ""))
+                    labels["service_name"] = resource.get("_service_name", "")
+                    labels["route_id"] = str(resource.get("_route_id", ""))
+                    labels["route_name"] = resource.get("_route_name", "")
+
+                if endpoint == "routes":
+                    labels["service_id"] = resource.get("_service_id", "")
+                    labels["service_name"] = resource.get("_service_name", "")
+                    paths = resource.get("paths", [])
+                    labels["paths"] = "|".join(paths) if isinstance(paths, list) else ""
+
+                if endpoint == "services":
+                    # Service also has path field, export it
+                    # Kong may return path directly or parsed from URL
+                    path = resource.get("path")
+                    if path is None:
+                        path = ""
+                    elif not isinstance(path, str):
+                        path = str(path)
+                    labels["paths"] = path
+
+                # Output in definition order to guarantee correctness
+                final_labels = [labels[name] for name in label_names]
+                info_metric.add_metric(final_labels, 1)
         yield info_metric

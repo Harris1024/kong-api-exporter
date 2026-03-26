@@ -1,0 +1,862 @@
+_format_version: "3.0"
+_transform: true
+
+# 服务定义 - 定义后端服务
+services:
+  # 服务1 - 用户管理服务
+  - name: user-management-service
+    url: http://user-service:8080/api/v1
+    connect_timeout: 60000
+    write_timeout: 60000
+    read_timeout: 60000
+    retries: 5
+    routes:
+      # 路由1 - 用户相关操作
+      - name: user-management-route
+        paths:
+          - /users
+          - /api/v1/users
+        protocols:
+          - http
+          - https
+        methods:
+          - GET
+          - POST
+          - PUT
+          - DELETE
+        strip_path: true
+        preserve_host: false
+        https_redirect_status_code: 426
+    plugins:
+      - name: prometheus
+        config:
+          status_code_metrics: true
+          latency_metrics: true
+          upstream_health_metrics: true
+          bandwidth_metrics: true
+        enabled: true
+      - name: rate-limiting
+        config:
+          minute: 100
+          hour: 1000
+          policy: local
+
+  # 服务2 - 订单管理服务
+  - name: order-management-service
+    url: http://order-service:8080/api/v1
+    connect_timeout: 5000
+    write_timeout: 5000
+    read_timeout: 5000
+    retries: 3
+    routes:
+      # 路由2 - 订单相关操作
+      - name: order-management-route
+        paths:
+          - /orders
+          - /api/v1/orders
+        protocols:
+          - http
+          - https
+        methods:
+          - GET
+          - POST
+          - PUT
+          - DELETE
+        strip_path: true
+        preserve_host: false
+        https_redirect_status_code: 426
+    plugins:
+      - name: prometheus
+        config:
+          status_code_metrics: true
+          latency_metrics: true
+          upstream_health_metrics: true
+          bandwidth_metrics: true
+        enabled: true
+      - name: rate-limiting
+        config:
+          minute: 50
+          hour: 500
+          policy: local
+
+  # 服务3 - 产品管理服务
+  - name: product-management-service
+    url: http://product-service:8080/api/v1
+    connect_timeout: 5000
+    write_timeout: 5000
+    read_timeout: 5000
+    retries: 3
+    routes:
+      # 路由3 - 产品相关操作
+      - name: product-management-route
+        paths:
+          - /products
+          - /api/v1/products
+        protocols:
+          - http
+          - https
+        methods:
+          - GET
+          - POST
+          - PUT
+          - DELETE
+        strip_path: true
+        preserve_host: false
+        https_redirect_status_code: 426
+    plugins:
+      - name: prometheus
+        config:
+          status_code_metrics: true
+          latency_metrics: true
+          upstream_health_metrics: true
+          bandwidth_metrics: true
+        enabled: true
+
+  # 服务4 - 支付服务
+  - name: payment-service
+    url: https://payment-service:443
+    connect_timeout: 10000
+    write_timeout: 10000
+    read_timeout: 10000
+    retries: 3
+    routes:
+      # 路由4 - 支付相关操作
+      - name: payment-route
+        paths:
+          - /payments
+          - /api/v1/payments
+        protocols:
+          - https
+        methods:
+          - POST
+          - GET
+        strip_path: true
+        preserve_host: false
+        https_redirect_status_code: 426
+    plugins:
+      - name: prometheus
+        config:
+          status_code_metrics: true
+          latency_metrics: true
+          upstream_health_metrics: true
+          bandwidth_metrics: true
+        enabled: true
+      - name: correlation-id
+        config:
+          header_name: Kong-Request-ID
+          generator: uuid
+      - name: request-size-limiting
+        config:
+          allowed_payload_size: 10
+
+  # 服务5 - 日志服务
+  - name: logging-service
+    url: http://log-service:8080/logs
+    connect_timeout: 3000
+    write_timeout: 3000
+    read_timeout: 3000
+    retries: 2
+    routes:
+      - name: logging-route
+        paths:
+          - /logs
+          - /api/v1/logs
+        protocols:
+          - http
+          - https
+        methods:
+          - POST
+          - GET
+        strip_path: true
+        preserve_host: false
+    plugins:
+      - name: prometheus
+        config:
+          status_code_metrics: true
+          latency_metrics: true
+          upstream_health_metrics: true
+          bandwidth_metrics: true
+        enabled: true
+      - name: request-transformer
+        config:
+          add:
+            headers:
+              - "Content-Type:application/json"
+
+  # 服务6 - 缓存服务
+  - name: cache-service
+    url: http://cache-service:8080/cache
+    connect_timeout: 2000
+    write_timeout: 2000
+    read_timeout: 2000
+    retries: 1
+    routes:
+      - name: cache-route
+        paths:
+          - /cache
+          - /api/v1/cache
+        protocols:
+          - http
+          - https
+        methods:
+          - GET
+          - POST
+          - DELETE
+        strip_path: true
+        preserve_host: false
+    plugins:
+      - name: prometheus
+        config:
+          status_code_metrics: true
+          latency_metrics: true
+          upstream_health_metrics: true
+          bandwidth_metrics: true
+        enabled: true
+
+  # 服务7 - 报告服务
+  - name: report-service
+    url: http://report-service:8080/reports
+    connect_timeout: 8000
+    write_timeout: 8000
+    read_timeout: 8000
+    retries: 3
+    routes:
+      - name: report-route
+        paths:
+          - /reports
+          - /api/v1/reports
+        protocols:
+          - http
+          - https
+        methods:
+          - GET
+          - POST
+        strip_path: true
+        preserve_host: false
+    plugins:
+      - name: prometheus
+        config:
+          status_code_metrics: true
+          latency_metrics: true
+          upstream_health_metrics: true
+          bandwidth_metrics: true
+        enabled: true
+      - name: rate-limiting
+        config:
+          minute: 10
+          hour: 100
+          policy: local
+
+  # 服务8 - 搜索服务
+  - name: search-service
+    url: http://search-service:9200/search
+    connect_timeout: 4000
+    write_timeout: 4000
+    read_timeout: 4000
+    retries: 2
+    routes:
+      - name: search-route
+        paths:
+          - /search
+          - /api/v1/search
+        protocols:
+          - http
+          - https
+        methods:
+          - GET
+          - POST
+        strip_path: true
+        preserve_host: false
+    plugins:
+      - name: prometheus
+        config:
+          status_code_metrics: true
+          latency_metrics: true
+          upstream_health_metrics: true
+          bandwidth_metrics: true
+        enabled: true
+      - name: correlation-id
+        config:
+          header_name: Search-Request-ID
+          generator: uuid
+
+  # 服务9 - 通知服务
+  - name: notification-service
+    url: http://notification-service:8080/notifications
+    connect_timeout: 5000
+    write_timeout: 5000
+    read_timeout: 5000
+    retries: 3
+    routes:
+      - name: notification-route
+        paths:
+          - /notifications
+          - /api/v1/notifications
+        protocols:
+          - http
+          - https
+        methods:
+          - POST
+          - GET
+          - PUT
+        strip_path: true
+        preserve_host: false
+    plugins:
+      - name: prometheus
+        config:
+          status_code_metrics: true
+          latency_metrics: true
+          upstream_health_metrics: true
+          bandwidth_metrics: true
+        enabled: true
+      - name: rate-limiting
+        config:
+          minute: 200
+          hour: 2000
+          policy: local
+
+  # 服务10 - 分析服务
+  - name: analytics-service
+    url: http://analytics-service:8080/analytics
+    connect_timeout: 6000
+    write_timeout: 6000
+    read_timeout: 6000
+    retries: 2
+    routes:
+      - name: analytics-route
+        paths:
+          - /analytics
+          - /api/v1/analytics
+        protocols:
+          - http
+          - https
+        methods:
+          - GET
+          - POST
+          - PUT
+        strip_path: true
+        preserve_host: false
+    plugins:
+      - name: prometheus
+        config:
+          status_code_metrics: true
+          latency_metrics: true
+          upstream_health_metrics: true
+          bandwidth_metrics: true
+        enabled: true
+      - name: request-transformer
+        config:
+          add:
+            headers:
+              - "X-Source:analytics"
+
+# 上游服务器定义 - 用于负载均衡
+upstreams:
+  # 上游1 - 用户服务集群
+  - name: user-service
+    algorithm: round-robin
+    hash_on: none
+    hash_fallback: none
+    slots: 10000
+    healthchecks:
+      active:
+        type: http
+        timeout: 1
+        concurrency: 10
+        http_path: /health
+        healthy:
+          http_statuses:
+            - 200
+            - 302
+          successes: 1
+        unhealthy:
+          http_statuses:
+            - 429
+            - 404
+            - 500
+            - 501
+            - 502
+            - 503
+            - 504
+          timeouts: 1
+          http_failures: 1
+    targets:
+      - target: user-service1.example.com:8080
+        weight: 100
+      - target: user-service2.example.com:8080
+        weight: 100
+      - target: user-service3.example.com:8080
+        weight: 50
+      - target: user-service4.example.com:8080
+        weight: 25
+
+  # 上游2 - 订单服务集群
+  - name: order-service
+    algorithm: consistent-hashing
+    hash_on: header
+    hash_on_header: X-User-ID
+    hash_fallback: none
+    slots: 10000
+    healthchecks:
+      active:
+        type: http
+        timeout: 1
+        concurrency: 10
+        http_path: /health
+        healthy:
+          http_statuses:
+            - 200
+            - 302
+          successes: 1
+        unhealthy:
+          http_statuses:
+            - 429
+            - 404
+            - 500
+            - 501
+            - 502
+            - 503
+            - 504
+          timeouts: 1
+          http_failures: 1
+    targets:
+      - target: order-service1.example.com:8080
+        weight: 100
+      - target: order-service2.example.com:8080
+        weight: 100
+
+  # 上游3 - 产品服务集群
+  - name: product-service
+    algorithm: least-connections
+    hash_on: none
+    hash_fallback: none
+    slots: 10000
+    healthchecks:
+      active:
+        type: http
+        timeout: 1
+        concurrency: 10
+        http_path: /health
+        healthy:
+          http_statuses:
+            - 200
+            - 302
+          successes: 1
+        unhealthy:
+          http_statuses:
+            - 429
+            - 404
+            - 500
+            - 501
+            - 502
+            - 503
+            - 504
+          timeouts: 1
+          http_failures: 1
+    targets:
+      - target: product-service1.example.com:8080
+        weight: 100
+      - target: product-service2.example.com:8080
+        weight: 100
+      - target: product-service3.example.com:8080
+        weight: 100
+      - target: product-service4.example.com:8080
+        weight: 50
+
+  # 上游4 - 支付服务集群
+  - name: payment-service
+    algorithm: round-robin
+    hash_on: none
+    hash_fallback: none
+    slots: 10000
+    healthchecks:
+      active:
+        type: https
+        timeout: 2
+        concurrency: 5
+        https_sni: payment-service.example.com
+        https_verify_certificate: true
+        http_path: /health
+        healthy:
+          http_statuses:
+            - 200
+            - 302
+          successes: 1
+        unhealthy:
+          http_statuses:
+            - 429
+            - 404
+            - 500
+            - 501
+            - 502
+            - 503
+            - 504
+          timeouts: 1
+          http_failures: 1
+    targets:
+      - target: payment-service1.example.com:443
+        weight: 100
+      - target: payment-service2.example.com:443
+        weight: 100
+
+  # 上游5 - 日志服务集群
+  - name: log-service
+    algorithm: round-robin
+    hash_on: none
+    hash_fallback: none
+    slots: 10000
+    healthchecks:
+      active:
+        type: http
+        timeout: 1
+        concurrency: 5
+        http_path: /health
+        healthy:
+          http_statuses:
+            - 200
+            - 302
+          successes: 1
+        unhealthy:
+          http_statuses:
+            - 429
+            - 404
+            - 500
+            - 501
+            - 502
+            - 503
+            - 504
+          timeouts: 1
+          http_failures: 1
+    targets:
+      - target: log-service1.example.com:8080
+        weight: 80
+      - target: log-service2.example.com:8080
+        weight: 80
+      - target: log-service3.example.com:8080
+        weight: 40
+
+  # 上游6 - 缓存服务集群
+  - name: cache-service
+    algorithm: consistent-hashing
+    hash_on: cookie
+    hash_on_cookie: sessionid
+    hash_fallback: none
+    slots: 10000
+    healthchecks:
+      active:
+        type: http
+        timeout: 1
+        concurrency: 10
+        http_path: /ping
+        healthy:
+          http_statuses:
+            - 200
+            - 204
+          successes: 2
+        unhealthy:
+          http_statuses:
+            - 400
+            - 404
+            - 500
+            - 501
+            - 502
+            - 503
+            - 504
+          timeouts: 1
+          http_failures: 1
+    targets:
+      - target: cache-node1.example.com:6379
+        weight: 100
+      - target: cache-node2.example.com:6379
+        weight: 100
+      - target: cache-node3.example.com:6379
+        weight: 100
+      - target: cache-node4.example.com:6379
+        weight: 100
+
+  # 上游7 - 报告服务集群
+  - name: report-service
+    algorithm: round-robin
+    hash_on: none
+    hash_fallback: none
+    slots: 10000
+    healthchecks:
+      active:
+        type: http
+        timeout: 2
+        concurrency: 5
+        http_path: /status
+        healthy:
+          http_statuses:
+            - 200
+            - 204
+          successes: 1
+        unhealthy:
+          http_statuses:
+            - 400
+            - 404
+            - 500
+            - 501
+            - 502
+            - 503
+            - 504
+          timeouts: 2
+          http_failures: 2
+    targets:
+      - target: report-service1.example.com:8080
+        weight: 50
+      - target: report-service2.example.com:8080
+        weight: 50
+      - target: report-service3.example.com:8080
+        weight: 50
+
+  # 上游8 - 搜索服务集群
+  - name: search-service
+    algorithm: round-robin
+    hash_on: none
+    hash_fallback: none
+    slots: 10000
+    healthchecks:
+      active:
+        type: http
+        timeout: 1
+        concurrency: 10
+        http_path: /health
+        healthy:
+          http_statuses:
+            - 200
+          successes: 1
+        unhealthy:
+          http_statuses:
+            - 400
+            - 404
+            - 500
+            - 501
+            - 502
+            - 503
+            - 504
+          timeouts: 1
+          http_failures: 1
+    targets:
+      - target: search-service1.example.com:9200
+        weight: 100
+      - target: search-service2.example.com:9200
+        weight: 100
+      - target: search-service3.example.com:9200
+        weight: 100
+
+  # 上游9 - 通知服务集群
+  - name: notification-service
+    algorithm: least-connections
+    hash_on: none
+    hash_fallback: none
+    slots: 10000
+    healthchecks:
+      active:
+        type: http
+        timeout: 1
+        concurrency: 10
+        http_path: /health
+        healthy:
+          http_statuses:
+            - 200
+          successes: 1
+        unhealthy:
+          http_statuses:
+            - 400
+            - 404
+            - 500
+            - 501
+            - 502
+            - 503
+            - 504
+          timeouts: 1
+          http_failures: 1
+    targets:
+      - target: notification-service1.example.com:8080
+        weight: 100
+      - target: notification-service2.example.com:8080
+        weight: 100
+      - target: notification-service3.example.com:8080
+        weight: 50
+      - target: notification-service4.example.com:8080
+        weight: 25
+      - target: notification-service5.example.com:8080
+        weight: 25
+
+  # 上游10 - 分析服务集群
+  - name: analytics-service
+    algorithm: round-robin
+    hash_on: none
+    hash_fallback: none
+    slots: 10000
+    healthchecks:
+      active:
+        type: http
+        timeout: 2
+        concurrency: 5
+        http_path: /health
+        healthy:
+          http_statuses:
+            - 200
+          successes: 1
+        unhealthy:
+          http_statuses:
+            - 400
+            - 404
+            - 500
+            - 501
+            - 502
+            - 503
+            - 504
+          timeouts: 2
+          http_failures: 2
+    targets:
+      - target: analytics-service1.example.com:8080
+        weight: 100
+      - target: analytics-service2.example.com:8080
+        weight: 100
+      - target: analytics-service3.example.com:8080
+        weight: 50
+
+# 全局插件定义 - 应用于所有请求
+plugins:
+  # Prometheus 指标插件
+  - name: prometheus
+    config:
+      status_code_metrics: true
+      latency_metrics: true
+      upstream_health_metrics: true
+      bandwidth_metrics: true
+    enabled: true
+
+  # CORS 插件
+  - name: cors
+    config:
+      origins:
+        - "https://myapp.example.com"
+        - "https://admin.example.com"
+        - "http://localhost:3000"
+      methods:
+        - GET
+        - POST
+        - PUT
+        - PATCH
+        - DELETE
+        - OPTIONS
+      headers:
+        - Content-Type
+        - Authorization
+        - X-Request-ID
+        - X-Client-Version
+      exposed_headers:
+        - Content-Type
+        - X-Total-Count
+        - X-RateLimit-Remaining
+      credentials: true
+      max_age: 3600
+    enabled: true
+
+  # IP 限制插件
+  - name: rate-limiting
+    config:
+      minute: 200
+      hour: 2000
+      policy: redis
+      redis_host: redis-cluster
+      redis_port: 6379
+      fault_tolerant: true
+    enabled: true
+
+  # ACL 插件 - 控制访问权限
+  - name: acl
+    config:
+      allow:
+        - all
+      hide_groups_header: true
+    enabled: true
+
+  # JWT 认证插件
+  - name: jwt
+    enabled: true
+
+  # 基础认证插件
+  - name: basic-auth
+    config:
+      hide_credentials: true
+    enabled: true
+
+  # 请求日志插件
+  - name: http-log
+    config:
+      http_endpoint: "http://logstash:8080/logs"
+      method: POST
+      content_type: "application/json"
+    enabled: true
+
+# 消费者定义 - API 访问控制
+consumers:
+  # 管理员用户
+  - username: admin-user
+    custom_id: admin@example.com
+    tags:
+      - "role:admin"
+  
+  # 普通用户
+  - username: regular-user
+    custom_id: user@example.com
+    tags:
+      - "role:user"
+  
+  # 第三方应用
+  - username: third-party-app
+    custom_id: app@thirdparty.com
+    tags:
+      - "role:external"
+  
+  # 内部服务
+  - username: internal-service
+    custom_id: service@internal.com
+    tags:
+      - "role:internal"
+
+# ACL 规则定义
+acls:
+  - consumer: admin-user
+    group: administrators
+  - consumer: regular-user
+    group: users
+  - consumer: third-party-app
+    group: external
+  - consumer: internal-service
+    group: internal
+
+# 密钥认证配置
+keyauth_credentials:
+  - consumer: admin-user
+    key: admin-key-12345
+    ttl: 0
+  - consumer: regular-user
+    key: user-key-67890
+    ttl: 0
+  - consumer: third-party-app
+    key: app-key-xyz
+    ttl: 0
+
+
+# 基础认证配置
+basicauth_credentials:
+  - consumer: admin-user
+    username: admin
+    password: secure_admin_password
+  - consumer: regular-user
+    username: user
+    password: secure_user_password
+  - consumer: internal-service
+    username: internal
+    password: internal_service_password
+
+# SSL 证书配置
+certificates: []
+# SNI 配置
+snis: []

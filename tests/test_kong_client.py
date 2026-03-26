@@ -38,8 +38,7 @@ def _config() -> AppConfig:
         enable_debug_snapshot_endpoint=False,
         endpoint_error_include_message=False,
         enable_resource_info=True,
-        resource_info_include_name=False,
-        resource_info_include_tags=False,
+        resource_info_include_upstream_targets=True,
         resource_endpoints=["services"],
     )
 
@@ -113,6 +112,7 @@ def test_client_sets_basic_auth_header() -> None:
         enable_resource_info=config.enable_resource_info,
         resource_info_include_name=config.resource_info_include_name,
         resource_info_include_tags=config.resource_info_include_tags,
+        resource_info_include_upstream_targets=config.resource_info_include_upstream_targets,
         resource_endpoints=config.resource_endpoints,
     )
     client = KongClient(config_with_basic)
@@ -153,6 +153,7 @@ def test_client_sets_both_token_and_basic_auth() -> None:
         enable_resource_info=config.enable_resource_info,
         resource_info_include_name=config.resource_info_include_name,
         resource_info_include_tags=config.resource_info_include_tags,
+        resource_info_include_upstream_targets=config.resource_info_include_upstream_targets,
         resource_endpoints=config.resource_endpoints,
     )
     client = KongClient(config_with_both)
@@ -194,6 +195,7 @@ def test_client_no_proxy_disables_trust_env() -> None:
         enable_resource_info=config.enable_resource_info,
         resource_info_include_name=config.resource_info_include_name,
         resource_info_include_tags=config.resource_info_include_tags,
+        resource_info_include_upstream_targets=config.resource_info_include_upstream_targets,
         resource_endpoints=config.resource_endpoints,
     )
     client = KongClient(config_with_no_proxy)
@@ -235,6 +237,7 @@ def test_client_sets_http_proxy() -> None:
         enable_resource_info=config.enable_resource_info,
         resource_info_include_name=config.resource_info_include_name,
         resource_info_include_tags=config.resource_info_include_tags,
+        resource_info_include_upstream_targets=config.resource_info_include_upstream_targets,
         resource_endpoints=config.resource_endpoints,
     )
     client = KongClient(config_with_proxy)
@@ -276,6 +279,7 @@ def test_client_sets_both_proxies() -> None:
         enable_resource_info=config.enable_resource_info,
         resource_info_include_name=config.resource_info_include_name,
         resource_info_include_tags=config.resource_info_include_tags,
+        resource_info_include_upstream_targets=config.resource_info_include_upstream_targets,
         resource_endpoints=config.resource_endpoints,
     )
     client = KongClient(config_with_proxy)

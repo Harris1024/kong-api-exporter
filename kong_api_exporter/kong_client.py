@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import random
 import threading
 from dataclasses import dataclass
@@ -12,6 +13,8 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 from .config import AppConfig
+
+LOGGER = logging.getLogger(__name__)
 
 
 class RequestRateLimiter:
@@ -67,7 +70,7 @@ class KongClient:
         if config.kong_admin_basic_auth:
             self._session.headers.update({"Authorization": f"Basic {config.kong_admin_basic_auth}"})
 
-        # 配置代理
+        # Configure proxy settings
         if config.kong_no_proxy:
             self._session.trust_env = False
             self._proxies: dict[str, str] | None = None
@@ -123,6 +126,15 @@ class KongClient:
         elif self._config.kong_client_cert:
             cert = self._config.kong_client_cert
 
+        start = monotonic()
+        LOGGER.info(
+            "requesting_kong_admin_api",
+            extra={
+                "url": url,
+                "event": "request_start",
+            },
+        )
+
         response = self._session.get(
             url,
             timeout=(
@@ -133,6 +145,18 @@ class KongClient:
             cert=cert,
             proxies=self._proxies,
         )
+        duration = monotonic() - start
+
+        LOGGER.info(
+            "kong_admin_api_response",
+            extra={
+                "url": url,
+                "status_code": response.status_code,
+                "duration_seconds": f"{duration:.3f}",
+                "event": "request_complete",
+            },
+        )
+
         response.raise_for_status()
         payload = response.json()
         if not isinstance(payload, dict):

@@ -51,8 +51,6 @@ def _config() -> AppConfig:
         ready_stale_factor=3,
         enable_debug_snapshot_endpoint=False,
         enable_resource_info=True,
-        resource_info_include_name=False,
-        resource_info_include_tags=False,
         resource_endpoints=["services", "routes"],
     )
 

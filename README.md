@@ -14,6 +14,7 @@
 - 支持 TLS 校验、自定义 CA、双向证书、Admin Token、Basic Auth
 - 支持 `KONG_ADMIN_TOKEN_FILE` 和 `KONG_ADMIN_BASIC_AUTH_FILE`，便于 K8s Secret 文件挂载与轮换
 - 灵活的代理控制：支持禁用代理或自定义 HTTP/HTTPS 代理
+- 自动遍历采集资源关联关系：upstream targets、service routes、plugin 绑定范围
 - 支持 workspace 级采集
 
 ## 指标说明
@@ -28,7 +29,12 @@
 - `kong_endpoint_error_total{endpoint,workspace}`：端点累计错误次数
 - `kong_resource_info{endpoint,id,workspace,...}`：逐资源清单
 
-`kong_resource_info` 可用于满足“Prometheus 可获取全部 Kong 资源”的要求。默认只暴露 `endpoint/id/workspace` 三个标签，避免高基数风险。可通过 `KONG_EXPORTER_RESOURCE_INFO_INCLUDE_NAME=true` 与 `KONG_EXPORTER_RESOURCE_INFO_INCLUDE_TAGS=true` 显式开启更多标签。
+`kong_resource_info` 可用于满足“Prometheus 可获取全部 Kong 资源”的要求。默认暴露完整标签集合，包含 `name` 和 `tags`。
+
+额外标签自动添加：
+- **targets**: `target` (target地址), `weight` (权重), `upstream_id`, `upstream_name`
+- **plugins**: `plugin_scope` (global/service/route), `service_id`, `service_name`, `route_id`, `route_name`
+- **routes**: `service_id`, `service_name` (所属 service), `paths` (匹配路径，多个用 `|` 分隔)
 
 ## 快速启动
 
@@ -70,9 +76,8 @@ python -m kong_api_exporter.main
 | `KONG_EXPORTER_REQUEST_JITTER_SECONDS` | `0` | 每次请求前抖动上限 |
 | `KONG_EXPORTER_ENABLE_DEBUG_SNAPSHOT_ENDPOINT` | `false` | 开启 `/debug/snapshot` |
 | `KONG_EXPORTER_ENABLE_RESOURCE_INFO` | `true` | 是否导出资源明细 |
-| `KONG_EXPORTER_RESOURCE_INFO_INCLUDE_NAME` | `false` | 明细指标是否包含 name 标签 |
-| `KONG_EXPORTER_RESOURCE_INFO_INCLUDE_TAGS` | `false` | 明细指标是否包含 tags 标签 |
-| `KONG_EXPORTER_RESOURCE_ENDPOINTS` | 内置默认 | 端点列表，逗号分隔 |
+| `KONG_EXPORTER_RESOURCE_INFO_INCLUDE_UPSTREAM_TARGETS` | `true` | 是否自动遍历所有 upstreams 获取每个 upstream 的 targets，导出每个 target 信息 |
+| `KONG_EXPORTER_RESOURCE_ENDPOINTS` | `services,routes,consumers,plugins,upstreams,certificates,snis,ca_certificates,vaults` | 端点列表，逗号分隔。开启 `KONG_EXPORTER_RESOURCE_INFO_INCLUDE_UPSTREAM_TARGETS` 后，targets 会自动添加 |
 | `KONG_EXPORTER_HOST` | `0.0.0.0` | 监听地址 |
 | `KONG_EXPORTER_PORT` | `9800` | 监听端口 |
 | `KONG_EXPORTER_READY_STALE_FACTOR` | `3` | 允许的快照陈旧倍数 |

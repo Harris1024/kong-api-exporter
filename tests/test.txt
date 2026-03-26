@@ -1,0 +1,331 @@
+# services
+root@c6dafd7762e3:/app# curl http://kong:8001/services/e3c37125-5268-52ca-b9a1-351421377c82|jq .
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100   378  100   378    0     0  61423      0 --:--:-- --:--:-- --:--:-- 75600
+{
+  "tags": null,
+  "ca_certificates": null,
+  "enabled": true,
+  "write_timeout": 5000,
+  "host": "my-upstream",
+  "protocol": "http",
+  "tls_verify_depth": null,
+  "retries": 3,
+  "path": null,
+  "tls_verify": null,
+  "created_at": 1774525880,
+  "updated_at": 1774525880,
+  "id": "e3c37125-5268-52ca-b9a1-351421377c82",
+  "port": 80,
+  "name": "load-balance-service",
+  "connect_timeout": 5000,
+  "read_timeout": 5000,
+  "client_certificate": null
+}
+
+# routes
+root@c6dafd7762e3:/app# curl http://kong:8001/routes/eeb325b8-afd4-5ba2-a113-c34eeb969c1d|jq .
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100   498  100   498    0     0  77885      0 --:--:-- --:--:-- --:--:-- 83000
+{
+  "tags": null,
+  "paths": [
+    "/example"
+  ],
+  "id": "eeb325b8-afd4-5ba2-a113-c34eeb969c1d",
+  "request_buffering": true,
+  "response_buffering": true,
+  "regex_priority": 0,
+  "protocols": [
+    "http",
+    "https"
+  ],
+  "headers": null,
+  "name": "example-route",
+  "methods": [
+    "GET",
+    "POST"
+  ],
+  "sources": null,
+  "destinations": null,
+  "strip_path": true,
+  "preserve_host": false,
+  "created_at": 1774525880,
+  "updated_at": 1774525880,
+  "hosts": null,
+  "path_handling": "v0",
+  "https_redirect_status_code": 426,
+  "service": {
+    "id": "7a267194-6123-5ee0-a1c9-4c1559eb0d95"
+  },
+  "snis": null
+}
+
+# upstreams
+root@c6dafd7762e3:/app# curl http://kong:8001/upstreams/00402a2c-1725-5592-97af-b204bc733b7a|jq .
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100  1075  100  1075    0     0   154k      0 --:--:-- --:--:-- --:--:--  174k
+{
+  "hash_on_cookie": null,
+  "hash_on_cookie_path": "/",
+  "id": "00402a2c-1725-5592-97af-b204bc733b7a",
+  "hash_fallback": "none",
+  "hash_fallback_header": null,
+  "hash_fallback_query_arg": null,
+  "use_srv_name": false,
+  "host_header": null,
+  "slots": 10000,
+  "tags": null,
+  "hash_on": "none",
+  "hash_fallback_uri_capture": null,
+  "algorithm": "round-robin",
+  "hash_on_header": null,
+  "updated_at": 1774525880,
+  "hash_on_query_arg": null,
+  "created_at": 1774525880,
+  "hash_on_uri_capture": null,
+  "name": "my-upstream",
+  "healthchecks": {
+    "passive": {
+      "healthy": {
+        "successes": 0,
+        "http_statuses": [
+          200,
+          201,
+          202,
+          203,
+          204,
+          205,
+          206,
+          207,
+          208,
+          226,
+          300,
+          301,
+          302,
+          303,
+          304,
+          305,
+          306,
+          307,
+          308
+        ]
+      },
+      "unhealthy": {
+        "http_statuses": [
+          429,
+          500,
+          503
+        ],
+        "timeouts": 0,
+        "http_failures": 0,
+        "tcp_failures": 0
+      },
+      "type": "http"
+    },
+    "active": {
+      "type": "http",
+      "headers": null,
+      "timeout": 1,
+      "http_path": "/",
+      "https_sni": null,
+      "https_verify_certificate": true,
+      "healthy": {
+        "http_statuses": [
+          200,
+          302
+        ],
+        "successes": 0,
+        "interval": 0
+      },
+      "unhealthy": {
+        "http_statuses": [
+          429,
+          404,
+          500,
+          501,
+          502,
+          503,
+          504
+        ],
+        "timeouts": 0,
+        "interval": 0,
+        "tcp_failures": 0,
+        "http_failures": 0
+      },
+      "concurrency": 10
+    },
+    "threshold": 0
+  },
+  "client_certificate": null
+}
+
+# plugins
+root@c6dafd7762e3:/app# curl http://kong:8001/plugins/d93a9552-07e5-5f2d-b4ff-9daf726cc558|jq .
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100   417  100   417    0     0  63364      0 --:--:-- --:--:-- --:--:-- 69500
+{
+  "route": null,
+  "tags": null,
+  "enabled": true,
+  "consumer": null,
+  "created_at": 1774525880,
+  "updated_at": 1774525880,
+  "id": "d93a9552-07e5-5f2d-b4ff-9daf726cc558",
+  "instance_name": null,
+  "config": {
+    "status_code": 200,
+    "message": "Hello from Kong!",
+    "echo": false,
+    "trigger": null,
+    "content_type": null,
+    "body": null
+  },
+  "service": {
+    "id": "7a267194-6123-5ee0-a1c9-4c1559eb0d95"
+  },
+  "name": "request-termination",
+  "protocols": [
+    "grpc",
+    "grpcs",
+    "http",
+    "https"
+  ]
+}
+
+# consumers
+root@c6dafd7762e3:/app# curl http://kong:8001/consumers/def4f7d3-9863-5ad2-8fa9-c949bf26f55e|jq .
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100   152  100   152    0     0  23642      0 --:--:-- --:--:-- --:--:-- 25333
+{
+  "created_at": 1774525880,
+  "updated_at": 1774525880,
+  "custom_id": "bob@example.com",
+  "username": "bob",
+  "tags": null,
+  "id": "def4f7d3-9863-5ad2-8fa9-c949bf26f55e"
+}
+
+# targets
+root@c6dafd7762e3:/app# curl http://kong:8001/upstreams/00402a2c-1725-5592-97af-b204bc733b7a/targets|jq .
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100   459  100   459    0     0  62406      0 --:--:-- --:--:-- --:--:-- 65571
+{
+  "data": [
+    {
+      "tags": null,
+      "id": "c2b30ad4-9bc0-541d-be75-5d8d2a0d0151",
+      "upstream": {
+        "id": "00402a2c-1725-5592-97af-b204bc733b7a"
+      },
+      "weight": 100,
+      "updated_at": 1774525880.301,
+      "target": "backend1.example.com:80",
+      "created_at": 1774525880.301
+    },
+    {
+      "tags": null,
+      "id": "97d6e21f-bd09-5d49-b6e3-3b7432a17881",
+      "upstream": {
+        "id": "00402a2c-1725-5592-97af-b204bc733b7a"
+      },
+      "weight": 50,
+      "updated_at": 1774525880.301,
+      "target": "backend2.example.com:80",
+      "created_at": 1774525880.301
+    }
+  ],
+  "next": null
+}
+
+
+
+# HELP kong_exporter_up Whether exporter can fetch Kong resources
+# TYPE kong_exporter_up gauge
+kong_exporter_up 1.0
+# HELP kong_exporter_last_scrape_duration_seconds Last successful or failed full scrape duration in seconds
+# TYPE kong_exporter_last_scrape_duration_seconds gauge
+kong_exporter_last_scrape_duration_seconds 0.07359097500011558
+# HELP kong_exporter_snapshot_age_seconds Age in seconds of last captured snapshot
+# TYPE kong_exporter_snapshot_age_seconds gauge
+kong_exporter_snapshot_age_seconds 13.395891
+# HELP kong_resource_count Number of resources discovered in Kong Admin API endpoint
+# TYPE kong_resource_count gauge
+kong_resource_count{endpoint="ca_certificates",workspace="default"} 0.0
+kong_resource_count{endpoint="certificates",workspace="default"} 0.0
+kong_resource_count{endpoint="consumers",workspace="default"} 2.0
+kong_resource_count{endpoint="plugins",workspace="default"} 5.0
+kong_resource_count{endpoint="routes",workspace="default"} 1.0
+kong_resource_count{endpoint="services",workspace="default"} 2.0
+kong_resource_count{endpoint="snis",workspace="default"} 0.0
+kong_resource_count{endpoint="targets",workspace="default"} 2.0
+kong_resource_count{endpoint="upstreams",workspace="default"} 1.0
+kong_resource_count{endpoint="vaults",workspace="default"} 0.0
+# HELP kong_endpoint_scrape_duration_seconds Scrape duration for each Kong endpoint
+# TYPE kong_endpoint_scrape_duration_seconds gauge
+kong_endpoint_scrape_duration_seconds{endpoint="ca_certificates",workspace="default"} 0.05349525199562777
+kong_endpoint_scrape_duration_seconds{endpoint="certificates",workspace="default"} 0.053923728002700955
+kong_endpoint_scrape_duration_seconds{endpoint="consumers",workspace="default"} 0.05031551000138279
+kong_endpoint_scrape_duration_seconds{endpoint="plugins",workspace="default"} 0.05123661200195784
+kong_endpoint_scrape_duration_seconds{endpoint="routes",workspace="default"} 0.052703478999319486
+kong_endpoint_scrape_duration_seconds{endpoint="services",workspace="default"} 0.05042410199530423
+kong_endpoint_scrape_duration_seconds{endpoint="snis",workspace="default"} 0.05488968300051056
+kong_endpoint_scrape_duration_seconds{endpoint="upstreams",workspace="default"} 0.049841530999401584
+kong_endpoint_scrape_duration_seconds{endpoint="vaults",workspace="default"} 0.053010980002
+# HELP kong_endpoint_up Endpoint level availability for Kong Admin API resource endpoint
+# TYPE kong_endpoint_up gauge
+kong_endpoint_up{endpoint="ca_certificates",workspace="default"} 1.0
+kong_endpoint_up{endpoint="certificates",workspace="default"} 1.0
+kong_endpoint_up{endpoint="consumers",workspace="default"} 1.0
+kong_endpoint_up{endpoint="plugins",workspace="default"} 1.0
+kong_endpoint_up{endpoint="routes",workspace="default"} 1.0
+kong_endpoint_up{endpoint="services",workspace="default"} 1.0
+kong_endpoint_up{endpoint="snis",workspace="default"} 1.0
+kong_endpoint_up{endpoint="targets",workspace="default"} 1.0
+kong_endpoint_up{endpoint="upstreams",workspace="default"} 1.0
+kong_endpoint_up{endpoint="vaults",workspace="default"} 1.0
+# HELP kong_endpoint_last_error Unix timestamp of last endpoint error, 0 when no error
+# TYPE kong_endpoint_last_error gauge
+kong_endpoint_last_error{endpoint="ca_certificates",workspace="default"} 0.0
+kong_endpoint_last_error{endpoint="certificates",workspace="default"} 0.0
+kong_endpoint_last_error{endpoint="consumers",workspace="default"} 0.0
+kong_endpoint_last_error{endpoint="plugins",workspace="default"} 0.0
+kong_endpoint_last_error{endpoint="routes",workspace="default"} 0.0
+kong_endpoint_last_error{endpoint="services",workspace="default"} 0.0
+kong_endpoint_last_error{endpoint="snis",workspace="default"} 0.0
+kong_endpoint_last_error{endpoint="targets",workspace="default"} 0.0
+kong_endpoint_last_error{endpoint="upstreams",workspace="default"} 0.0
+kong_endpoint_last_error{endpoint="vaults",workspace="default"} 0.0
+# HELP kong_endpoint_error_total Total number of endpoint scrape failures
+# TYPE kong_endpoint_error_total counter
+kong_endpoint_error_total{endpoint="ca_certificates",workspace="default"} 0.0
+kong_endpoint_error_total{endpoint="certificates",workspace="default"} 0.0
+kong_endpoint_error_total{endpoint="consumers",workspace="default"} 0.0
+kong_endpoint_error_total{endpoint="plugins",workspace="default"} 0.0
+kong_endpoint_error_total{endpoint="routes",workspace="default"} 0.0
+kong_endpoint_error_total{endpoint="services",workspace="default"} 0.0
+kong_endpoint_error_total{endpoint="snis",workspace="default"} 0.0
+kong_endpoint_error_total{endpoint="targets",workspace="default"} 0.0
+kong_endpoint_error_total{endpoint="upstreams",workspace="default"} 0.0
+kong_endpoint_error_total{endpoint="vaults",workspace="default"} 0.0
+# HELP kong_resource_info Discovered Kong resources
+# TYPE kong_resource_info gauge
+kong_resource_info{bound_route_id="",bound_service_id="",endpoint="consumers",id="b32379d9-3d28-5683-a79c-72139be6e34f",name="alice",paths="",plugin_scope="",service_id="",service_name="",tags="",target="",upstream_id="",upstream_name="",weight="",workspace="default"} 1.0
+kong_resource_info{bound_route_id="",bound_service_id="",endpoint="consumers",id="def4f7d3-9863-5ad2-8fa9-c949bf26f55e",name="bob",paths="",plugin_scope="",service_id="",service_name="",tags="",target="",upstream_id="",upstream_name="",weight="",workspace="default"} 1.0
+kong_resource_info{bound_route_id="",bound_service_id="",endpoint="plugins",id="18f2f6e2-5e0a-5bfa-93be-849850c0c527",name="prometheus",paths="",plugin_scope="",service_id="global",service_name="",tags="",target="",upstream_id="",upstream_name="",weight="",workspace="default"} 1.0
+kong_resource_info{bound_route_id="",bound_service_id="",endpoint="plugins",id="0cb98293-1aae-5613-91d9-82968ac1dc7e",name="acl",paths="",plugin_scope="",service_id="global",service_name="",tags="",target="",upstream_id="",upstream_name="",weight="",workspace="default"} 1.0
+kong_resource_info{bound_route_id="",bound_service_id="",endpoint="plugins",id="8328de13-9a5c-5a91-8f06-fb4062fec696",name="rate-limiting",paths="",plugin_scope="",service_id="global",service_name="",tags="",target="",upstream_id="",upstream_name="",weight="",workspace="default"} 1.0
+kong_resource_info{bound_route_id="",bound_service_id="",endpoint="plugins",id="48ee727e-8b90-5faa-bda1-a3c6bc3c9daa",name="cors",paths="",plugin_scope="",service_id="global",service_name="",tags="",target="",upstream_id="",upstream_name="",weight="",workspace="default"} 1.0
+kong_resource_info{bound_route_id="",bound_service_id="",endpoint="plugins",id="d93a9552-07e5-5f2d-b4ff-9daf726cc558",name="request-termination",paths="",plugin_scope="",service_id="service",service_name="7a267194-6123-5ee0-a1c9-4c1559eb0d95",tags="",target="",upstream_id="",upstream_name="",weight="",workspace="default"} 1.0
+kong_resource_info{bound_route_id="",bound_service_id="",endpoint="routes",id="eeb325b8-afd4-5ba2-a113-c34eeb969c1d",name="example-route",paths="/example",plugin_scope="",service_id="",service_name="",tags="",target="",upstream_id="",upstream_name="",weight="",workspace="default"} 1.0
+kong_resource_info{bound_route_id="",bound_service_id="",endpoint="services",id="7a267194-6123-5ee0-a1c9-4c1559eb0d95",name="example-service",paths="",plugin_scope="",service_id="",service_name="",tags="",target="",upstream_id="",upstream_name="",weight="",workspace="default"} 1.0
+kong_resource_info{bound_route_id="",bound_service_id="",endpoint="services",id="e3c37125-5268-52ca-b9a1-351421377c82",name="load-balance-service",paths="",plugin_scope="",service_id="",service_name="",tags="",target="",upstream_id="",upstream_name="",weight="",workspace="default"} 1.0
+kong_resource_info{bound_route_id="backend1.example.com:80",bound_service_id="",endpoint="targets",id="c2b30ad4-9bc0-541d-be75-5d8d2a0d0151",name="c2b30ad4-9bc0-541d-be75-5d8d2a0d0151",paths="my-upstream",plugin_scope="",service_id="100",service_name="00402a2c-1725-5592-97af-b204bc733b7a",tags="",target="",upstream_id="",upstream_name="",weight="",workspace="default"} 1.0
+kong_resource_info{bound_route_id="backend2.example.com:80",bound_service_id="",endpoint="targets",id="69746dbb-8dfe-5ee8-98c3-847a3ef4da77",name="69746dbb-8dfe-5ee8-98c3-847a3ef4da77",paths="my-upstream",plugin_scope="",service_id="100",service_name="00402a2c-1725-5592-97af-b204bc733b7a",tags="",target="",upstream_id="",upstream_name="",weight="",workspace="default"} 1.0
+kong_resource_info{bound_route_id="",bound_service_id="",endpoint="upstreams",id="00402a2c-1725-5592-97af-b204bc733b7a",name="my-upstream",paths="",plugin_scope="",service_id="",service_name="",tags="",target="",upstream_id="",upstream_name="",weight="",workspace="default"} 1.0

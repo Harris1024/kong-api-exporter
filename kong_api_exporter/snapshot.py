@@ -116,6 +116,12 @@ class SnapshotService:
         success_count = 0
         max_workers = min(max(self._config.max_workers, 1), max(len(requested_endpoints), 1))
 
+        # targets is generated entirely by traversing upstreams,
+        # start fresh each time to avoid duplicates
+        resources_by_endpoint.pop("targets", None)
+        # Ensure it starts empty
+        resources_by_endpoint["targets"] = []
+
         with ThreadPoolExecutor(max_workers=max_workers) as executor:
             tasks = {
                 executor.submit(self._client.fetch_all, endpoint): endpoint
@@ -146,6 +152,64 @@ class SnapshotService:
                         last_duration_seconds=result.duration_seconds,
                     )
                     success_count += 1
+
+                    # If processing upstreams and auto-collection enabled,
+                    # automatically fetch targets for each upstream
+                    if (
+                        self._config.resource_info_include_upstream_targets
+                        and result.endpoint == "upstreams"
+                        and "upstreams" in requested_endpoints
+                    ):
+                        for upstream in result.resources:
+                            upstream_id = upstream.get("id")
+                            if upstream_id:
+                                try:
+                                    targets_result = self._client.fetch_all(
+                                        f"upstreams/{upstream_id}/targets"
+                                    )
+                                    # Add targets as a separate endpoint resource
+                                    if targets_result.resources:
+                                        existing = resources_by_endpoint.get("targets", [])
+                                        for target in targets_result.resources:
+                                            # Add upstream metadata for later use
+                                            target["_upstream_id"] = upstream_id
+                                            target["_upstream_name"] = upstream.get("name")
+                                        existing.extend(targets_result.resources)
+                                        resources_by_endpoint["targets"] = existing
+                                        # Add endpoint state if not exists
+                                        if "targets" not in endpoint_states:
+                                            endpoint_states["targets"] = EndpointState(
+                                                endpoint="targets",
+                                                up=True,
+                                                error_total=0,
+                                                last_error_message=None,
+                                                last_error_at=None,
+                                                last_success_at=captured_at,
+                                                last_duration_seconds=0,
+                                            )
+                                except Exception as exc:
+                                    LOGGER.warning(
+                                        f"Failed to fetch targets for upstream {upstream_id}: {exc}"
+                                    )
+
+                    # Process plugins, extract association info
+                    # for service/route binding
+                    if result.endpoint == "plugins" and "plugins" in requested_endpoints:
+                        for plugin in result.resources:
+                            # Kong API already returns association info,
+                            # we just extract and store it
+                            # service: { "id": "...", ... } or null
+                            # route: { "id": "...", ... } or null
+                            # If both are null, it's a global plugin
+                            plugin["_plugin_scope"] = "global"
+                            if plugin.get("service") is not None:
+                                plugin["_service_id"] = plugin["service"].get("id")
+                                plugin["_service_name"] = plugin["service"].get("name", "")
+                                plugin["_plugin_scope"] = "service"
+                            if plugin.get("route") is not None:
+                                plugin["_route_id"] = plugin["route"].get("id")
+                                plugin["_route_name"] = plugin["route"].get("name", "")
+                                plugin["_plugin_scope"] = "route"
                 except Exception as exc:
                     errors.append(_format_error_summary(endpoint, exc))
                     LOGGER.error(
@@ -183,6 +247,86 @@ class SnapshotService:
                         last_success_at=None,
                         last_duration_seconds=0,
                     )
+
+        # After all endpoints have been collected, fill association information uniformly
+        # 1. Build service_id -> name mapping
+        if "services" in resources_by_endpoint:
+            service_map: dict[str, str] = {
+                service.get("id"): service.get("name", "")
+                for service in resources_by_endpoint["services"]
+                if service.get("id")
+            }
+            # Fill service_id/service_name for existing routes
+            if "routes" in resources_by_endpoint:
+                for route in resources_by_endpoint["routes"]:
+                    service_id = route.get("service", {}).get("id")
+                    if service_id and service_id in service_map:
+                        route["_service_id"] = service_id
+                        route["_service_name"] = service_map[service_id]
+            # Fill service_name for existing plugins
+            if "plugins" in resources_by_endpoint:
+                for plugin in resources_by_endpoint["plugins"]:
+                    service_id = plugin.get("_service_id")
+                    if service_id and service_id in service_map:
+                        plugin["_service_name"] = service_map[service_id]
+            # Add routes endpoint state if it doesn't exist
+            if "routes" not in endpoint_states and "routes" in resources_by_endpoint:
+                endpoint_states["routes"] = EndpointState(
+                    endpoint="routes",
+                    up=True,
+                    error_total=0,
+                    last_error_message=None,
+                    last_error_at=None,
+                    last_success_at=captured_at,
+                    last_duration_seconds=0,
+                )
+
+        # 2. Build route_id -> name mapping, fill route_name for plugins
+        if "routes" in resources_by_endpoint:
+            route_map: dict[str, str] = {
+                route.get("id"): route.get("name", "")
+                for route in resources_by_endpoint["routes"]
+                if route.get("id")
+            }
+            if "plugins" in resources_by_endpoint:
+                for plugin in resources_by_endpoint["plugins"]:
+                    route_id = plugin.get("_route_id")
+                    if route_id and route_id in route_map:
+                        plugin["_route_name"] = route_map[route_id]
+            # Add routes endpoint state if it doesn't exist
+            if "routes" not in endpoint_states and "routes" in resources_by_endpoint:
+                endpoint_states["routes"] = EndpointState(
+                    endpoint="routes",
+                    up=True,
+                    error_total=0,
+                    last_error_message=None,
+                    last_error_at=None,
+                    last_success_at=captured_at,
+                    last_duration_seconds=0,
+                )
+
+        # 3. Ensure targets endpoint state exists, and deduplicate
+        if "targets" in resources_by_endpoint:
+            # Deduplication: keep only one entry per target id
+            seen_ids = set()
+            unique_targets = []
+            for target in reversed(resources_by_endpoint["targets"]):
+                target_id = target.get("id")
+                if target_id not in seen_ids:
+                    seen_ids.add(target_id)
+                    unique_targets.append(target)
+            # Reverse to restore original order
+            resources_by_endpoint["targets"] = list(reversed(unique_targets))
+            if "targets" not in endpoint_states:
+                endpoint_states["targets"] = EndpointState(
+                    endpoint="targets",
+                    up=True,
+                    error_total=0,
+                    last_error_message=None,
+                    last_error_at=None,
+                    last_success_at=captured_at,
+                    last_duration_seconds=0,
+                )
 
         success = success_count > 0
         error = "; ".join(errors) if errors else None
