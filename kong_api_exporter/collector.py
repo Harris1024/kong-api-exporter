@@ -121,13 +121,19 @@ class KongResourceCollector:
 
         # Fixed complete label set, all resource types use the same label set,
         # empty labels are left as empty strings
-        # Label order: base(3) + name/tags(2) + targets(4) + plugins(5) + paths(1) = 15
+        # Label order matches your expected output:
+        # endpoint, id, name, paths, plugin_scope, route_id, route_name,
+        # service_id, service_name, tags, target, upstream_id, upstream_name,
+        # weight, workspace
         label_names = [
-            "endpoint", "id", "workspace",
-            "name", "tags",
-            "target", "weight", "upstream_id", "upstream_name",
-            "plugin_scope", "service_id", "service_name", "route_id", "route_name",
+            "endpoint", "id", "name",
             "paths",
+            "plugin_scope", "route_id", "route_name",
+            "service_id", "service_name",
+            "tags",
+            "target", "upstream_id", "upstream_name",
+            "weight",
+            "workspace",
         ]
 
         info_metric = GaugeMetricFamily(
@@ -142,23 +148,23 @@ class KongResourceCollector:
                 labels = {
                     "endpoint": endpoint,
                     "id": str(resource.get("id", "unknown")),
-                    "workspace": workspace,
                     "name": _resource_name(resource),
+                    "paths": "",
+                    "plugin_scope": "",
+                    "route_id": "",
+                    "route_name": "",
+                    "service_id": "",
+                    "service_name": "",
                     "tags": (
                         ",".join(sorted(resource["tags"]))
                         if isinstance(resource.get("tags"), list)
                         else ""
                     ),
                     "target": "",
-                    "weight": "",
                     "upstream_id": "",
                     "upstream_name": "",
-                    "plugin_scope": "",
-                    "service_id": "",
-                    "service_name": "",
-                    "route_id": "",
-                    "route_name": "",
-                    "paths": "",
+                    "weight": "",
+                    "workspace": workspace,
                 }
 
                 # Fill type-specific fields
